@@ -1,0 +1,129 @@
+\section{Authority Model}
+
+\subsection{Definitions}
+
+Let $W$ denote a wallet governed by the Dutchman protocol.
+
+Let:
+\begin{itemize}
+  \item $\mathcal{O}$ be the original wallet owner
+  \item $\mathcal{B} = \{b_1, b_2, \dots, b_n\}$ be the set of beneficiaries
+  \item $\mathcal{E}$ be an optional executor
+  \item $\mathcal{A} = \{a_1, a_2, \dots, a_m\}$ be a set of independent attestors
+\end{itemize}
+
+Let \textbf{authority} be defined as the recognised right to initiate state-changing actions on $W$.
+
+Let \textbf{control} be defined as the technical ability to produce valid cryptographic signatures.
+
+Authority and control are related but not equivalent.
+
+\subsection{Authority States}
+
+At any point in time, wallet $W$ exists in exactly one of the following authority states:
+
+\begin{enumerate}
+  \item \textbf{S\textsubscript{0}: Living Authority}
+  \item \textbf{S\textsubscript{1}: Ambiguous Authority}
+  \item \textbf{S\textsubscript{2}: Post-Mortem Authority}
+\end{enumerate}
+
+State transitions are monotonic and irreversible except where explicitly stated.
+
+\subsection{State S\textsubscript{0}: Living Authority}
+
+\paragraph{Definition}
+The owner $\mathcal{O}$ is presumed alive and retains exclusive authority.
+
+\paragraph{Authority Rules}
+\begin{itemize}
+  \item $\mathcal{O}$ has full authority over all wallet actions
+  \item No other actor may restrict, delay, or override $\mathcal{O}$
+  \item Beneficiaries, executors, and attestors have zero authority
+\end{itemize}
+
+\paragraph{Invariants}
+\begin{itemize}
+  \item Funds MUST remain fully liquid
+  \item No inheritance logic may interfere with normal usage
+  \item No inactivity alone may cause authority loss
+\end{itemize}
+
+\subsection{State S\textsubscript{1}: Ambiguous Authority}
+
+\paragraph{Definition}
+One or more death attestations have been submitted, but finalisation has not occurred.
+
+\paragraph{Authority Rules}
+\begin{itemize}
+  \item $\mathcal{O}$ retains authority if able to act
+  \item Attestors may submit signed attestations
+  \item Executors and guardians may challenge attestations
+  \item Beneficiaries have no spending authority
+\end{itemize}
+
+\paragraph{Restrictions}
+\begin{itemize}
+  \item No irreversible ownership transfer may occur
+  \item No single actor may unilaterally escalate authority
+  \item Authority transitions are time-delayed and publicly observable
+\end{itemize}
+
+\paragraph{Reversibility}
+If a valid liveness signal from $\mathcal{O}$ is received, the system MUST revert to S\textsubscript{0}.
+
+\subsection{State S\textsubscript{2}: Post-Mortem Authority}
+
+\paragraph{Definition}
+A valid threshold of attestations has been met and the challenge window has elapsed without successful dispute.
+
+\paragraph{Authority Rules}
+\begin{itemize}
+  \item Authority of $\mathcal{O}$ is permanently revoked
+  \item Beneficiaries gain authority according to predefined allocation rules
+  \item Executors may act only within explicitly scoped permissions
+\end{itemize}
+
+\paragraph{Finality}
+\begin{itemize}
+  \item Transition into S\textsubscript{2} is irreversible
+  \item No actor may restore authority to $\mathcal{O}$
+\end{itemize}
+
+\subsection{Attestation Authority}
+
+\paragraph{Role}
+Attestors provide evidence of death but never gain spending authority.
+
+\paragraph{Constraints}
+\begin{itemize}
+  \item A minimum threshold $k$ of $m$ attestations is required
+  \item Attestations must include temporal and jurisdictional context
+  \item Optional economic bonds MAY be required and slashed upon fraud
+\end{itemize}
+
+\subsection{What the Protocol Refuses to Decide}
+
+Dutchman explicitly does not determine:
+\begin{itemize}
+  \item Legal validity of wills
+  \item Jurisdictional inheritance disputes
+  \item Moral legitimacy of beneficiaries
+  \item Truth of death beyond attestable evidence
+\end{itemize}
+
+\subsection{Safety Invariants}
+
+The following conditions MUST never occur:
+
+\begin{itemize}
+  \item Funds frozen due to uncertainty
+  \item Authority transfer without contestability
+  \item Oracle or attestor spending user funds
+  \item Silent or instantaneous ownership reassignment
+  \item Loss of funds due solely to inactivity
+\end{itemize}
+
+\subsection{Summary}
+
+Dutchman extends the cryptocurrency authority model by introducing explicit, contestable authority states. By separating cryptographic control from legitimate authority, the protocol enables post-mortem ownership transitions without custodianship, forced key sharing, or trusted intermediaries.
